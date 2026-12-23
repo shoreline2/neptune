@@ -213,7 +213,7 @@ resource "oci_containerengine_node_pool" "k8s_node_pool" {
     user_data = filebase64("${path.module}/scripts/node-init.sh")
   } : {}
 
-  ssh_public_key = file(pathexpand(var.ssh_public_key_path))
+  ssh_public_key = file("${path.module}/node_ssh_key.pub")
 }
 
 output "node_image" {

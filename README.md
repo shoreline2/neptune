@@ -43,5 +43,5 @@ The OCI CLI must be installed and configured in `~/.oci/config`. kubectl uses th
 
 ### Gotchas
 
-- The Kubernetes API only accepts connections from the IP ranges listed in `admin_cidrs` in `iac/terraform.tfvars`. If kubectl times out, the local public IP has probably changed. Update `admin_cidrs` and run `terraform apply`.
+- The Kubernetes API is reached over Tailscale, through the operator's API server proxy. Set up kubectl with `tailscale configure kubeconfig neptune-k8s-operator`. The public API and SSH ports are closed. If the proxy is down, set `admin_cidrs` to your public IP (`x.x.x.x/32`) in `iac/terraform.tfvars`, run `terraform apply`, and use the OCI kubeconfig context. Empty it again afterwards.
 - A rebuilt cluster gets a new ID, so steps 1 through 3 must be repeated. The old `context-neptune-oke-cluster-*` entry can be removed with `kubectl config delete-context <name>`.

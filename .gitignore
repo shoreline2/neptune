@@ -8,6 +8,8 @@ crash.*.log
 # Terraform sensitive variable files
 *.tfvars
 *.tfvars.json
+# Identifiers only, no secrets or IPs
+!iac/neptune.auto.tfvars
 override.tf
 override.tf.json
 *_override.tf
