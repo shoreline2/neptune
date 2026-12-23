@@ -18,3 +18,7 @@ operatorConfig:
 proxyConfig:
   image:
     repository: docker.io/tailscale/tailscale
+
+# Auth mode: requests are impersonated as the groups the tailnet policy grants
+apiServerProxyConfig:
+  mode: "true"
