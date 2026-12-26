@@ -45,36 +45,11 @@ Node pool changes only apply to new nodes. Delete the node with `oci ce node-poo
 
 ## Tailscale
 
-The operators on neptune and the tower share an OAuth client with write access to Devices Core, Auth Keys and Services, tagged `tag:k8s-operator`. The tailnet policy needs:
+The operator uses an OAuth client with write access to Devices Core, Auth Keys and Services, tagged `tag:k8s-operator`. The tailnet policy needs:
 
 ```
 "tagOwners": {
   "tag:k8s-operator": [],
   "tag:k8s": ["tag:k8s-operator"],
-  "tag:argocd": ["tag:k8s-operator"],
 },
-"grants": [
-  {
-    "src": ["tag:argocd"],
-    "dst": ["tag:k8s-operator"],
-    "ip":  ["tcp:443"],
-    "app": {
-      "tailscale.com/cap/kubernetes": [{"impersonate": {"groups": ["argocd-neptune"]}}],
-    },
-  },
-],
-```
-
-## tyler-precision-tower
-
-Argo CD also deploys to the k3s cluster at home, through the Tailscale operator there. That operator has to be installed by hand the first time, or if a bad sync breaks it:
-
-```
-kubectl config use-context tyler-precision-tower
-kubectl create namespace tailscale
-sops decrypt k8s/secrets/operator-oauth.sops.yaml | kubectl apply -f -
-helm upgrade --install tailscale-operator tailscale-operator \
-  --repo https://pkgs.tailscale.com/helmcharts --version 1.104.7 \
-  -n tailscale -f k8s/tyler-precision-tower/tailscale-operator-values.yaml
-kubectl apply -f k8s/tyler-precision-tower/rbac/
 ```
