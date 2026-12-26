@@ -120,18 +120,6 @@ resource "oci_core_security_list" "lb" {
       code = 4
     }
   }
-
-  dynamic "ingress_security_rules" {
-    for_each = [80, 443]
-    content {
-      protocol = "6"
-      source   = "0.0.0.0/0"
-      tcp_options {
-        min = ingress_security_rules.value
-        max = ingress_security_rules.value
-      }
-    }
-  }
 }
 
 resource "oci_core_subnet" "nodes" {

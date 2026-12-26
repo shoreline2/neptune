@@ -15,13 +15,6 @@ spec:
       values: |
         crds:
           enabled: true
-        config:
-          apiVersion: controller.config.cert-manager.io/v1alpha1
-          kind: ControllerConfiguration
-          # Required for the HTTP-01 solver to create HTTPRoutes on the Gateway
-          enableGatewayAPI: true
-        # Recommended by the DuckDNS webhook for the DNS-01 self check
-        dns01RecursiveNameservers: "1.1.1.1:53,8.8.8.8:53"
         resources:
           requests:
             cpu: 10m
