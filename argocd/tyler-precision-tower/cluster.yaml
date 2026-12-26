@@ -1,5 +1,5 @@
 # No credentials: the tower's API server proxy authenticates the tailnet identity
-# of the tyler-precision-tower-k8s egress proxy (see docs/tyler-precision-tower.md).
+# of the tyler-precision-tower-k8s egress proxy.
 apiVersion: v1
 kind: Secret
 metadata:
