@@ -1,8 +1,3 @@
-# Who can decrypt k8s/secrets/*.sops.yaml (see docs/secrets.md).
-# Add a key: append it here, comma-separated, then run `sops updatekeys <file>` on each file.
 creation_rules:
-  - path_regex: k8s/secrets/[^/]+\.sops\.yaml$
-    # Only the values are encrypted; names and namespaces stay readable
-    encrypted_regex: ^(data|stringData)$
-    age: >-
-      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEH2FfhL1FXULutltmKgcf4wnTk5NaTh8ZpuGSK64A/I tylergalske@Tylers-MacBook-Pro.local
+  - encrypted_regex: stringData
+    age: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEH2FfhL1FXULutltmKgcf4wnTk5NaTh8ZpuGSK64A/I tylergalske@Tylers-MacBook-Pro.local

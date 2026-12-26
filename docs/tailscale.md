@@ -32,7 +32,7 @@ The operator authenticates with an OAuth client. Its credentials are stored encr
    sops k8s/secrets/operator-oauth.sops.yaml
    ```
 
-4. Apply the Secret (see `secrets.md`). The script creates the namespace if needed.
+4. Apply the Secret (see `secrets.md`).
 
 5. In Argo CD, sync `root-app`, then `tailscale-operator`, then `tailscale-services`.
 

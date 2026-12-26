@@ -23,7 +23,9 @@ These steps assume kubectl is connected to the cluster (see the README).
 4. Apply the encrypted Secrets, which the apps need before they sync (see `docs/secrets.md`).
 
    ```
-   scripts/apply-secrets.sh <context>
+   kubectl create namespace observability
+   kubectl create namespace tailscale
+   for f in k8s/secrets/*; do sops decrypt $f | kubectl apply -f -; done
    ```
 
 5. Apply the root app. Argo CD then deploys everything under `argocd/apps` from the `main` branch on GitHub.

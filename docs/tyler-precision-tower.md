@@ -42,7 +42,8 @@ Neptune's Tailscale operator must already be set up (see `tailscale.md`).
 3. Create the tower's operator Secret. Both operators use the same OAuth client, so this applies the same encrypted file as neptune's (see `secrets.md`).
 
    ```
-   scripts/apply-secrets.sh tyler-precision-tower k8s/secrets/operator-oauth.sops.yaml
+   kubectl --context tyler-precision-tower create namespace tailscale
+   sops decrypt k8s/secrets/operator-oauth.sops.yaml | kubectl --context tyler-precision-tower apply -f -
    ```
 
 4. Install the operator and the RBAC on the tower by hand. Neptune can't reach the tower until both exist. Afterwards Argo CD takes them over.
