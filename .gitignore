@@ -25,3 +25,7 @@ override.tf.json
 .DS_Store
 .idea/
 .vscode/
+
+# Only encrypted Secrets may be committed
+k8s/secrets/*
+!k8s/secrets/*.sops.yaml

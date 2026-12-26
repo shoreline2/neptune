@@ -2,32 +2,36 @@
 
 Alertmanager sends alerts to a topic on the public ntfy.sh server, and the ntfy app on the phone is subscribed to that topic. Alertmanager has no ntfy receiver of its own, so it uses a generic webhook. The `?template=alertmanager` query parameter tells ntfy to turn the webhook payload into a readable notification.
 
-Anyone who knows the topic name can read and publish to it, so the name is random and kept out of git. The full URL is stored in a Kubernetes Secret that is created by hand. The Secret is mounted into Alertmanager at `/etc/alertmanager/secrets/alertmanager-ntfy/url`.
+Anyone who knows the topic name can read and publish to it, so the name is random and never committed in plain text. The full URL is stored encrypted in `k8s/secrets/alertmanager-ntfy.sops.yaml` (see `secrets.md`). The Secret is mounted into Alertmanager at `/etc/alertmanager/secrets/alertmanager-ntfy/url`.
 
 Routing is set in `k8s/observability/values.yaml` under `alertmanager.config`. The always-firing `Watchdog` and `InfoInhibitor` alerts, `severity=info` alerts, and CPU throttling of the OKE-managed kube-system pods go nowhere. Everything else goes to ntfy, including a second message when the alert resolves.
 
 ## The ntfy Secret
 
-The Secret must exist before the `prometheus` app is synced, for example after the cluster is rebuilt. Without it, the Alertmanager pod can't start.
+The Secret must be applied before the `prometheus` app is synced, for example after the cluster is rebuilt. Without it, the Alertmanager pod can't start. `secrets.md` has the command.
 
-1. Choose a topic name. The following command generates a random one.
+## Changing the topic
+
+1. Generate a random topic name.
 
    ```
    echo "neptune-alerts-$(openssl rand -hex 12)"
    ```
 
-2. Create the Secret. Replace `<topic>` with the name from step 1.
+2. Open the encrypted file and set `url` to `https://ntfy.sh/<topic>?template=alertmanager`.
 
    ```
-   kubectl create secret generic alertmanager-ntfy -n observability --from-literal=url='https://ntfy.sh/<topic>?template=alertmanager'
+   sops k8s/secrets/alertmanager-ntfy.sops.yaml
    ```
 
-3. In the ntfy app, subscribe to the topic on the default server (ntfy.sh).
+3. Apply it (see `secrets.md`) and commit the file.
+
+4. In the ntfy app, subscribe to the topic on the default server (ntfy.sh).
 
 ## Finding the current topic
 
 ```
-kubectl get secret alertmanager-ntfy -n observability -o jsonpath='{.data.url}' | base64 -d
+sops decrypt --extract '["stringData"]["url"]' k8s/secrets/alertmanager-ntfy.sops.yaml
 ```
 
 ## Sending a test alert

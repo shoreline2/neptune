@@ -11,7 +11,7 @@ The Tailscale Kubernetes operator puts selected Services on the tailnet. Nothing
 
 One Service goes the other way. The egress Service `argocd/tyler-precision-tower-k8s` lets Argo CD reach the tower's API server proxy (see `tyler-precision-tower.md`).
 
-The operator authenticates with an OAuth client. Its credentials are stored in a Secret that is created by hand, so they are never committed to git.
+The operator authenticates with an OAuth client. Its credentials are stored encrypted in `k8s/secrets/operator-oauth.sops.yaml` (see `secrets.md`).
 
 ## Setup
 
@@ -26,17 +26,13 @@ The operator authenticates with an OAuth client. Its credentials are stored in a
 
 2. Create an OAuth client in the admin console settings. Give it write access to the Devices Core, Auth Keys, and Services scopes, and add the tag `tag:k8s-operator`. Copy the client ID and secret.
 
-3. Create the namespace. An "already exists" error is safe to ignore.
+3. Put the values from step 2 in the encrypted file as `client_id` and `client_secret`. Skip this if the OAuth client hasn't changed.
 
    ```
-   kubectl create namespace tailscale
+   sops k8s/secrets/operator-oauth.sops.yaml
    ```
 
-4. Create the Secret. Replace `<client-id>` and `<client-secret>` with the values from step 2.
-
-   ```
-   kubectl create secret generic operator-oauth -n tailscale --from-literal=client_id=<client-id> --from-literal=client_secret=<client-secret>
-   ```
+4. Apply the Secret (see `secrets.md`). The script creates the namespace if needed.
 
 5. In Argo CD, sync `root-app`, then `tailscale-operator`, then `tailscale-services`.
 

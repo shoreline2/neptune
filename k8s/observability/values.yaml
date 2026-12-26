@@ -7,7 +7,7 @@ grafana:
       uid: loki
       url: http://loki.observability.svc:3100
   admin:
-    # Manually created, see docs/grafana.md
+    # From k8s/secrets/grafana-admin.sops.yaml, see docs/secrets.md
     existingSecret: grafana-admin
   # No login needed: Grafana is only reachable over the tailnet. Anonymous users
   # are org Admins; server-admin tasks still need the admin login at /login.
@@ -84,8 +84,8 @@ prometheus:
               storage: 150Gi
 
 alertmanager:
-  # Alerts go to ntfy.sh. The topic URL lives in the hand-made alertmanager-ntfy
-  # Secret (see docs/alerts.md); ntfy's built-in alertmanager template formats it.
+  # Alerts go to ntfy.sh. The topic URL is in the alertmanager-ntfy Secret
+  # (encrypted in k8s/secrets, see docs/alerts.md); ntfy's built-in alertmanager template formats it.
   config:
     route:
       receiver: ntfy
