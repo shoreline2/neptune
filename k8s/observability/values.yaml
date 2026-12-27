@@ -162,6 +162,36 @@ additionalPrometheusRulesMap:
               severity: warning
             annotations:
               summary: "{{ $labels.instance }} has stopped sending metrics"
+          # Uses the better of the two targets, so one of them having trouble doesn't count.
+          # A complete outage can't be reported from inside; HomeDeviceNotReporting covers it.
+          - alert: InternetPacketLoss
+            expr: 1 - max by (instance) (avg_over_time(probe_success{job="network", check="ping", target=~"cloudflare|google"}[10m])) > 0.1
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "{{ $labels.instance }} is losing {{ $value | humanizePercentage }} of its pings to the internet"
+          - alert: NetworkDeviceNotAnswering
+            expr: max_over_time(probe_success{job="network", check="ping", target!~"cloudflare|google"}[5m]) == 0
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "{{ $labels.target }} isn't answering pings from {{ $labels.instance }}"
+          - alert: DecoBackhaulOnWifi
+            expr: deco_node_wired_backhaul == 0
+            for: 10m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Deco {{ $labels.node }} is connected by Wi-Fi instead of Ethernet"
+          - alert: DecoNotReadable
+            expr: deco_up == 0 or up{job="deco"} == 0
+            for: 1h
+            labels:
+              severity: warning
+            annotations:
+              summary: "{{ $labels.instance }} can't read the Deco (password changed, or a firmware update?)"
   loki:
     groups:
       - name: loki

@@ -10,3 +10,6 @@ configMapGenerator:
   - name: dashboard-node-exporter-full
     files:
       - node-exporter-full.json
+  - name: dashboard-home-network
+    files:
+      - home-network.json
