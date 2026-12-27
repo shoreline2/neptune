@@ -179,8 +179,9 @@ additionalPrometheusRulesMap:
             annotations:
               summary: "{{ $labels.target }} isn't answering pings from {{ $labels.instance }}"
           - alert: DecoBackhaulOnWifi
-            expr: deco_node_wired_backhaul == 0
-            for: 10m
+            # The range covers readings the Deco missed, which would otherwise restart the timer
+            expr: max_over_time(deco_node_wired_backhaul[10m]) == 0
+            for: 5m
             labels:
               severity: warning
             annotations:
