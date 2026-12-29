@@ -358,8 +358,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "label_replace(label_replace(quantile_over_time(0.5, probe_icmp_duration_seconds{job=\"network\",phase=\"rtt\",target=~\"router|deco-2\",instance=\"rpi-fl\"}[$__rate_interval]) > 0, \"target\", \"Second Deco\", \"target\", \"deco-2\"), \"target\", \"Main Deco\", \"target\", \"router\")",
-          "legendFormat": "{{target}}"
+          "expr": "label_replace(label_replace((quantile_over_time(0.5, probe_icmp_duration_seconds{job=\"network\",phase=\"rtt\",target=~\"router|deco-2\",instance=\"rpi-fl\"}[$__rate_interval]) > 0), \"role\", \"master\", \"target\", \"router\"), \"role\", \"slave\", \"target\", \"deco-2\") * on (role) group_left (node) group by (role, node) (topk by (role) (1, max by (role, node) (max_over_time(timestamp(deco_node_info{instance=\"rpi-fl\"})[7d:5m] @ end()))))",
+          "legendFormat": "{{node}}"
         }
       ]
     },
@@ -663,8 +663,17 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "label_replace(label_replace(1 - avg_over_time(probe_success{job=\"network\",check=\"ping\",target!=\"google\",instance=\"rpi-fl\"}[10m]), \"target\", \"Second Deco\", \"target\", \"deco-2\"), \"target\", \"Main Deco\", \"target\", \"router\")",
+          "expr": "(1 - avg_over_time(probe_success{job=\"network\",check=\"ping\",target!=\"google\",target=\"cloudflare\",instance=\"rpi-fl\"}[10m]))",
           "legendFormat": "{{target}}"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "label_replace(label_replace((1 - avg_over_time(probe_success{job=\"network\",check=\"ping\",target=~\"router|deco-2\",instance=\"rpi-fl\"}[10m])), \"role\", \"master\", \"target\", \"router\"), \"role\", \"slave\", \"target\", \"deco-2\") * on (role) group_left (node) group by (role, node) (topk by (role) (1, max by (role, node) (max_over_time(timestamp(deco_node_info{instance=\"rpi-fl\"})[7d:5m] @ end()))))",
+          "legendFormat": "{{node}}"
         }
       ]
     },
