@@ -13,3 +13,9 @@ configMapGenerator:
   - name: dashboard-home-network
     files:
       - home-network.json
+  - name: dashboard-florida-wifi
+    files:
+      - florida-wifi.json
+  - name: dashboard-florida-wifi-device
+    files:
+      - florida-wifi-device.json

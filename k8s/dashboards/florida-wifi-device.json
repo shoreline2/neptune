@@ -1,0 +1,391 @@
+{
+  "uid": "florida-wifi-device",
+  "title": "Florida Wi-Fi device drilldown",
+  "schemaVersion": 39,
+  "editable": true,
+  "refresh": "1m",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "tags": [
+    "home"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "device",
+        "label": "Device",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "query_result(count by (device) (label_join(last_over_time(deco_client_receive_bytes_per_second{instance=\"rpi-fl\"}[$__range]), \"device\", \" \", \"client\", \"mac\")))",
+          "refId": "device"
+        },
+        "definition": "query_result(count by (device) (label_join(last_over_time(deco_client_receive_bytes_per_second{instance=\"rpi-fl\"}[$__range]), \"device\", \" \", \"client\", \"mac\")))",
+        "regex": "/device=\"(?<text>[^\"]*?(?<value>[0-9A-F]{2}(?:-[0-9A-F]{2}){5}))\"/",
+        "refresh": 2,
+        "sort": 5
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 27,
+      "title": "$device",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Downloaded"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "decbytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Uploaded"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "decbytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Fastest download"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bps"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Fastest upload"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bps"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last seen"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Downloaded",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (client, mac) (sum_over_time(deco_client_receive_bytes_per_second{mac=\"$device\",instance=\"rpi-fl\"}[$__range])) * 60",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (client, mac) (sum_over_time(deco_client_transmit_bytes_per_second{mac=\"$device\",instance=\"rpi-fl\"}[$__range])) * 60",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (client, mac) (max_over_time(deco_client_receive_bytes_per_second{mac=\"$device\",instance=\"rpi-fl\"}[$__range])) * 8",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (client, mac) (max_over_time(deco_client_transmit_bytes_per_second{mac=\"$device\",instance=\"rpi-fl\"}[$__range])) * 8",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (client, mac) (last_over_time(timestamp(deco_client_receive_bytes_per_second{mac=\"$device\",instance=\"rpi-fl\"})[$__range:1m])) * 1000",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "client": 0,
+              "mac": 1,
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #C": 4,
+              "Value #D": 5,
+              "Value #E": 6
+            },
+            "renameByName": {
+              "client": "Device",
+              "mac": "MAC address",
+              "Value #A": "Downloaded",
+              "Value #B": "Uploaded",
+              "Value #C": "Fastest download",
+              "Value #D": "Fastest upload",
+              "Value #E": "Last seen"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "Speed",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 11
+      },
+      "interval": "1m",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "min": 0,
+          "custom": {
+            "axisWidth": 130,
+            "showPoints": "never",
+            "spanNulls": 240000
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Download"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Upload"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "max"
+          ],
+          "width": 380,
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(deco_client_receive_bytes_per_second{mac=\"$device\",instance=\"rpi-fl\"}) * 8",
+          "legendFormat": "Download"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(deco_client_transmit_bytes_per_second{mac=\"$device\",instance=\"rpi-fl\"}) * 8",
+          "legendFormat": "Upload"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Which Deco it was on",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 24,
+        "h": 7
+      },
+      "interval": "1m",
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "max": 1,
+          "unit": "none",
+          "decimals": 0,
+          "custom": {
+            "axisWidth": 130,
+            "fillOpacity": 40,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": 240000
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "width": 380,
+          "showLegend": true,
+          "calcs": []
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "label_replace(label_replace(count by (node) (deco_client_receive_bytes_per_second{mac=\"$device\",instance=\"rpi-fl\"}) * on (node) group_left (role) deco_node_info{instance=\"rpi-fl\"}, \"role\", \"main\", \"role\", \"master\"), \"role\", \"second\", \"role\", \"slave\")",
+          "legendFormat": "{{node}} ({{role}})"
+        }
+      ]
+    }
+  ],
+  "graphTooltip": 1,
+  "links": [
+    {
+      "type": "link",
+      "title": "Florida Wi-Fi",
+      "url": "/d/florida-wifi",
+      "icon": "dashboard",
+      "keepTime": true,
+      "includeVars": false,
+      "targetBlank": false,
+      "asDropdown": false,
+      "tags": [],
+      "tooltip": ""
+    }
+  ]
+}
