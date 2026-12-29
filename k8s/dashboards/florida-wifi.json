@@ -136,69 +136,6 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Ping"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "s"
-              },
-              {
-                "id": "decimals",
-                "value": 1
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "0": {
-                        "text": "No answer",
-                        "color": "red",
-                        "index": 0
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "color": "green",
-                      "value": null
-                    },
-                    {
-                      "color": "yellow",
-                      "value": 0.005
-                    },
-                    {
-                      "color": "red",
-                      "value": 0.01
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "thresholds"
-                }
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-text"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
               "options": "Time online"
             },
             "properties": [
@@ -261,36 +198,12 @@
           "format": "table"
         },
         {
-          "refId": "D",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "max by (node) (last_over_time(deco_node_clients{instance=\"rpi-fl\"}[10m]))",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        },
-        {
-          "refId": "E",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum by (node) (label_replace(label_replace(quantile_over_time(0.5, probe_icmp_duration_seconds{job=\"network\",phase=\"rtt\",target=~\"router|deco-2\",instance=\"rpi-fl\"}[2m]), \"role\", \"master\", \"target\", \"router\"), \"role\", \"slave\", \"target\", \"deco-2\") * on (role) group_left (node) last_over_time(deco_node_info{instance=\"rpi-fl\"}[10m]))",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        },
-        {
           "refId": "F",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (node) (avg_over_time(deco_node_online{instance=\"rpi-fl\"}[$__range]))",
+          "expr": "max by (node) (avg_over_time(deco_node_online{instance=\"rpi-fl\"}[$__range])) and on (node) last_over_time(deco_node_info{instance=\"rpi-fl\"}[10m])",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -308,17 +221,13 @@
             "excludeByName": {
               "Time": true,
               "Value #A": true,
-              "model": true,
-              "Value #D": true,
-              "Value #E": true
+              "model": true
             },
             "indexByName": {
               "node": 0,
               "role": 1,
               "Value #B": 2,
               "Value #C": 3,
-              "Value #D": 4,
-              "Value #E": 5,
               "Value #F": 6,
               "ip": 7,
               "model": 8,
@@ -329,8 +238,6 @@
               "role": "Role",
               "Value #B": "Status",
               "Value #C": "Link to main Deco",
-              "Value #D": "Devices",
-              "Value #E": "Ping",
               "Value #F": "Time online",
               "ip": "IP address",
               "model": "Model",
